@@ -1674,6 +1674,18 @@ void UiController::set_dot_color(lv_obj_t *obj, lv_color_t color) {
     }
 }
 
+void UiController::set_severity_dot(lv_obj_t *obj, lv_color_t severity_color) {
+    if (!obj) return;
+    if (led_indicators_enabled && severity_color.full == color_green().full) {
+        lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
+        return;
+    }
+    if (led_indicators_enabled) {
+        lv_obj_clear_flag(obj, LV_OBJ_FLAG_HIDDEN);
+    }
+    set_dot_color(obj, alert_color_for_mode(severity_color));
+}
+
 lv_color_t UiController::blink_red(lv_color_t color) {
     if (alert_blink_enabled && (color.full == color_red().full) && !blink_state) {
         return color_inactive();
@@ -2472,6 +2484,9 @@ void UiController::update_led_indicators() {
     set_indicator_visible(objects.dot_co);
     set_indicator_visible(objects.dot_mr);
     set_indicator_visible(objects.dot_sensor_info);
+    if (visible) {
+        data_dirty = true;
+    }
 }
 
 void UiController::set_chip_color(lv_obj_t *obj, lv_color_t color) {

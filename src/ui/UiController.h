@@ -465,6 +465,7 @@ private:
 
     void apply_toggle_style(lv_obj_t *btn);
     void set_dot_color(lv_obj_t *obj, lv_color_t color);
+    void set_severity_dot(lv_obj_t *obj, lv_color_t severity_color);
     void set_chip_color(lv_obj_t *obj, lv_color_t color);
     void set_button_enabled(lv_obj_t *btn, bool enabled);
     void confirm_show(ConfirmAction action);

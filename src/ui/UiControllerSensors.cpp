@@ -59,7 +59,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
                      : lv_obj_add_flag(objects.co2_bar_wrap_1, LV_OBJ_FLAG_HIDDEN);
     }
     lv_color_t co2_col = currentData.co2_valid ? getCO2Color(currentData.co2) : color_inactive();
-    set_dot_color(objects.dot_co2_1, alert_color_for_mode(co2_col));
+    set_severity_dot(objects.dot_co2_1, co2_col);
     if (show_co2_bar) {
         set_dot_color(objects.co2_marker_1, co2_col);
         update_co2_bar(currentData.co2, currentData.co2_valid);
@@ -113,7 +113,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
         safe_label_set_text_static(objects.label_temp_unit_1, temp_units_c ? UiText::UnitC() : UiText::UnitF());
     }
     lv_color_t temp_col = currentData.temp_valid ? getTempColor(currentData.temperature) : color_inactive();
-    set_dot_color(objects.dot_temp_1, alert_color_for_mode(temp_col));
+    set_severity_dot(objects.dot_temp_1, temp_col);
 
     if (currentData.hum_valid) {
         snprintf(buf, sizeof(buf), "%.0f", currentData.humidity);
@@ -122,7 +122,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
         safe_label_set_text_static(objects.label_hum_value_1, UiText::ValueMissingShort());
     }
     lv_color_t hum_col = currentData.hum_valid ? getHumidityColor(currentData.humidity) : color_inactive();
-    set_dot_color(objects.dot_hum_1, alert_color_for_mode(hum_col));
+    set_severity_dot(objects.dot_hum_1, hum_col);
 
     float dew_c = NAN;
     float dew_c_rounded = NAN;
@@ -152,7 +152,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
     float dp_color_c = isfinite(dew_c_rounded) ? dew_c_rounded : dew_c;
     lv_color_t dp_col = getDewPointColor(dp_color_c);
     if (objects.dot_dp_1) {
-        set_dot_color(objects.dot_dp_1, alert_color_for_mode(dp_col));
+        set_severity_dot(objects.dot_dp_1, dp_col);
     }
     if (isfinite(ah_gm3)) {
         snprintf(buf, sizeof(buf), "%.0f", ah_gm3);
@@ -162,7 +162,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
     }
     lv_color_t ah_col = getAbsoluteHumidityColor(ah_gm3);
     if (objects.dot_ah_1) {
-        set_dot_color(objects.dot_ah_1, alert_color_for_mode(ah_col));
+        set_severity_dot(objects.dot_ah_1, ah_col);
     }
 
     const int mold_risk =
@@ -185,7 +185,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
             else if (mold_risk <= 7) mr_col = color_orange();
             else mr_col = color_red();
         }
-        set_dot_color(objects.dot_mr, alert_color_for_mode(mr_col));
+        set_severity_dot(objects.dot_mr, mr_col);
     }
 
     if (currentData.pm25_valid) {
@@ -196,7 +196,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
         safe_label_set_text_static(objects.label_pm25_value_1, UiText::ValueMissing());
     }
     lv_color_t pm25_col = currentData.pm25_valid ? getPM25Color(currentData.pm25) : color_inactive();
-    set_dot_color(objects.dot_pm25_1, alert_color_for_mode(pm25_col));
+    set_severity_dot(objects.dot_pm25_1, pm25_col);
 
     if (currentData.pm10_valid) {
         if (currentData.pm10 < 10.0f) snprintf(buf, sizeof(buf), "%.1f", currentData.pm10);
@@ -206,7 +206,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
         safe_label_set_text_static(objects.label_pm10_value_pro, UiText::ValueMissing());
     }
     lv_color_t pm10_col = currentData.pm10_valid ? getPM10Color(currentData.pm10) : color_inactive();
-    set_dot_color(objects.dot_pm10_pro, alert_color_for_mode(pm10_col));
+    set_severity_dot(objects.dot_pm10_pro, pm10_col);
 
     if (currentData.pm05_valid) {
         if (!format_pm05_count(currentData.pm05, buf, sizeof(buf))) {
@@ -217,7 +217,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
         safe_label_set_text_static(objects.label_pm05_value, UiText::ValueMissing());
     }
     lv_color_t pm05_col = currentData.pm05_valid ? getPM05Color(currentData.pm05) : color_inactive();
-    set_dot_color(objects.dot_pm05, alert_color_for_mode(pm05_col));
+    set_severity_dot(objects.dot_pm05, pm05_col);
 
     const bool pm1_available = currentData.pm1_valid && isfinite(currentData.pm1) && currentData.pm1 >= 0.0f;
     const bool co_sensor_present = has_co_sensor_data(currentData);
@@ -241,7 +241,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
     }
     if (show_pm1_in_pm10_card && objects.dot_pm1) {
         lv_color_t pm1_col = pm1_available ? getPM1Color(currentData.pm1) : color_inactive();
-        set_dot_color(objects.dot_pm1, alert_color_for_mode(pm1_col));
+        set_severity_dot(objects.dot_pm1, pm1_col);
     }
 
     if (currentData.voc_valid) {
@@ -264,7 +264,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
     }
     lv_color_t voc_col = gas_warmup ? color_blue()
                                     : (currentData.voc_valid ? getVOCColor(currentData.voc_index) : color_inactive());
-    set_dot_color(objects.dot_voc_1, alert_color_for_mode(voc_col));
+    set_severity_dot(objects.dot_voc_1, voc_col);
 
     if (currentData.nox_valid) {
         snprintf(buf, sizeof(buf), "%d", currentData.nox_index);
@@ -286,7 +286,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
     }
     lv_color_t nox_col = gas_warmup ? color_blue()
                                     : (currentData.nox_valid ? getNOxColor(currentData.nox_index) : color_inactive());
-    set_dot_color(objects.dot_nox_1, alert_color_for_mode(nox_col));
+    set_severity_dot(objects.dot_nox_1, nox_col);
 
     const bool hcho_warmup = sensorManager.isSfaWarmupActive();
     const bool hcho_available = currentData.hcho_valid;
@@ -315,7 +315,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
     if (objects.dot_hcho_1) {
         lv_color_t hcho_col = hcho_available ? getHCHOColor(currentData.hcho, true)
                                              : (hcho_warmup ? color_blue() : aq.color);
-        set_dot_color(objects.dot_hcho_1, alert_color_for_mode(hcho_col));
+        set_severity_dot(objects.dot_hcho_1, hcho_col);
     }
 
     const bool co_warmup = co_sensor_present && currentData.co_warmup;
@@ -376,7 +376,7 @@ void UiController::update_sensor_cards(const AirQuality &aq, bool gas_warmup, bo
         } else if (pm1_available) {
             co_card_col = getPM1Color(currentData.pm1);
         }
-        set_dot_color(objects.dot_co, alert_color_for_mode(co_card_col));
+        set_severity_dot(objects.dot_co, co_card_col);
     }
 
     // PRO divider lines follow active theme border color, no shadow.
