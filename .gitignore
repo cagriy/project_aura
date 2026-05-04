@@ -26,3 +26,6 @@ release-assets/
 # Generated web assets
 src/web/generated/*.inc
 scripts/__pycache__/
+
+# Local working notes
+aura-firmware-fix.md

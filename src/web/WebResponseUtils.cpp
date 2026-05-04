@@ -21,8 +21,6 @@ uint32_t context_wifi_sta_connected_elapsed_ms(const WebResponseUtils::StreamCon
 
 void send_no_store_headers(WebRequest &server) {
     server.sendHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
-    server.sendHeader("Pragma", "no-cache");
-    server.sendHeader("Expires", "0");
 }
 
 void send_immutable_headers(WebRequest &server) {

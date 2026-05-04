@@ -342,6 +342,7 @@ public:
         upload_deadline_ms_ = 0;
         upload_abort_reason_ = WebUploadAbortReason::None;
         upload_rejected_ = false;
+        header_storage_.clear();
     }
 
     void reset() {
@@ -354,6 +355,7 @@ public:
         upload_deadline_ms_ = 0;
         upload_abort_reason_ = WebUploadAbortReason::None;
         upload_rejected_ = false;
+        header_storage_.clear();
     }
 
     void appendArgsFromQuery() {
@@ -435,9 +437,12 @@ public:
     }
 
     void sendHeader(const char *name, const String &value, bool) override {
-        if (req_ && name) {
-            httpd_resp_set_hdr(req_, name, value.c_str());
+        if (!req_ || !name) {
+            return;
         }
+        header_storage_.emplace_back(String(name), value);
+        const auto &stored = header_storage_.back();
+        httpd_resp_set_hdr(req_, stored.first.c_str(), stored.second.c_str());
     }
 
     void send(int status_code, const char *content_type, const String &content) override {
@@ -628,6 +633,11 @@ private:
     uint32_t upload_deadline_ms_ = 0;
     WebUploadAbortReason upload_abort_reason_ = WebUploadAbortReason::None;
     bool upload_rejected_ = false;
+    // ESP-IDF's httpd_resp_set_hdr stores raw pointers without copying. Keep
+    // header name/value pairs alive for the request's lifetime here. std::list
+    // (node-based) is used so previously-stored c_str() pointers stay valid as
+    // new headers are appended.
+    std::list<std::pair<String, String>> header_storage_{};
 };
 
 EspHttpServerBackend::EspHttpServerBackend(uint16_t port) : port_(port) {
